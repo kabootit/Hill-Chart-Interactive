@@ -88,22 +88,24 @@ export async function exportHillToVault(app: App, svg: SVGSVGElement) {
 }, "image/png")
   );
 
-  const filename = `Hill ${window.moment().format("Do MMMM YYYY hh.mmA")}.png`;
+  const filename = `Hill Chart ${window.moment().format("YYYY.MM.D kk.mm")}.png`;
+  const folderPath = "_resources/hill charts";
 
-
-  const path = `3. resource/pictures/${filename}`;
+  const folderExists = app.vault.getFolderByPath(folderPath);
+  if (!folderExists) app.vault.createFolder(folderPath);
+  
+  const path = `${folderPath}/${filename}`;
 
   const buffer = await png.arrayBuffer();
-  const existing = app.vault.getAbstractFileByPath(path);
+  const fileExists = app.vault.getAbstractFileByPath(path);
 
-if (existing instanceof TFile) {
-  await app.vault.modifyBinary(existing, buffer);
+if (fileExists instanceof TFile) {
+  await app.vault.modifyBinary(fileExists, buffer);
 } else {
   await app.vault.createBinary(path, buffer);
 }
 
   await navigator.clipboard.writeText(`![[${filename}]]`);
   new Notice("Hill saved and link copied.");
-
 
 }
